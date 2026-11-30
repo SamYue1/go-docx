@@ -1,6 +1,8 @@
 package odoc
 
 import (
+	"strings"
+
 	"time"
 
 	"github.com/SamYue1/go-docx/internal/otext"
@@ -212,12 +214,12 @@ func (cm *Comment) AddParagraphWithTextAndStyle(txt, style string) *otext.Paragr
 // Text returns the full text content of the comment by concatenating all
 // paragraph texts with newline separators.
 func (cm *Comment) Text() string {
-	var result string
+	var b strings.Builder
 	for i, p := range cm.paragraphs {
 		if i > 0 {
-			result += "\n"
+			b.WriteByte('\n')
 		}
-		result += p.Text()
+		b.WriteString(p.Text())
 	}
-	return result
+	return b.String()
 }

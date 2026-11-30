@@ -4,6 +4,8 @@
 package otext
 
 import (
+	"strings"
+
 	"github.com/SamYue1/go-docx/internal/opc"
 	"github.com/SamYue1/go-docx/internal/oxml/dom"
 	"github.com/SamYue1/go-docx/internal/oxml/ns"
@@ -16,7 +18,7 @@ type Paragraph struct {
 	p      *text.CT_P
 	parent *dom.Element
 	rels   *opc.Relationships
-	part   interface{}
+	part   any
 }
 
 // NewParagraph creates a Paragraph wrapping the given CT_P.
@@ -40,27 +42,27 @@ func (p *Paragraph) Text() string {
 	if p == nil || p.p == nil {
 		return ""
 	}
-	var result string
+	var b strings.Builder
 	for _, c := range p.p.Element.Children() {
 		tag := c.ClarkTag()
 		if tag == ns.Qn("w:r") {
 			r := &text.CT_R{Element: c}
 			for _, t := range r.T_lst() {
-				result += t.Text()
+				b.WriteString(t.Text())
 			}
 			for range r.Br_lst() {
-				result += "\n"
+				b.WriteByte('\n')
 			}
 		} else if tag == ns.Qn("w:hyperlink") {
 			h := &text.CT_Hyperlink{Element: c}
 			for _, r := range h.R_lst() {
 				for _, t := range r.T_lst() {
-					result += t.Text()
+					b.WriteString(t.Text())
 				}
 			}
 		}
 	}
-	return result
+	return b.String()
 }
 
 // AddRun appends a new run containing the given text to the paragraph and returns it.
@@ -164,11 +166,11 @@ func (p *Paragraph) InsertParagraphBefore() *Paragraph {
 }
 
 // IterInnerContent returns a slice of the paragraph's children as Run or *Hyperlink values.
-func (p *Paragraph) IterInnerContent() []interface{} {
+func (p *Paragraph) IterInnerContent() []any {
 	if p == nil || p.p == nil {
 		return nil
 	}
-	var items []interface{}
+	var items []any
 	for _, c := range p.p.Element.Children() {
 		tag := c.ClarkTag()
 		if tag == ns.Qn("w:r") {
@@ -240,7 +242,7 @@ func (p *Paragraph) ContainsPageBreak() bool {
 }
 
 // SetPart sets the DocumentPart provider for this paragraph.
-func (p *Paragraph) SetPart(provider interface{}) {
+func (p *Paragraph) SetPart(provider any) {
 	if p == nil {
 		return
 	}
@@ -248,7 +250,7 @@ func (p *Paragraph) SetPart(provider interface{}) {
 }
 
 // Part returns the DocumentPart provider, or nil if not set.
-func (p *Paragraph) Part() interface{} {
+func (p *Paragraph) Part() any {
 	if p == nil {
 		return nil
 	}

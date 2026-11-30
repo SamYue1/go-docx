@@ -5,8 +5,8 @@
 package ns
 
 import (
-	"fmt"
 	"strings"
+	"sync"
 )
 
 // NsMap maps namespace prefixes to their full OOXML URIs.
@@ -39,15 +39,27 @@ func init() {
 	}
 }
 
+// qnCache memoises Clark-notation results. Every caller passes a string
+// literal, and the element tree walks call Qn once per child node, so without
+// this the same {uri}local string is re-built for every node visited.
+var qnCache sync.Map // map[string]string
+
 // Qn converts a prefix:local qualified name to Clark notation
-// ({namespace-URI}local) by looking up the prefix in NsMap.
+// ({namespace-URI}local) by looking up the prefix in NsMap. Results are cached
+// because the argument is almost always a literal and this is called on hot
+// tree-walking paths.
 func Qn(tag string) string {
+	if v, ok := qnCache.Load(tag); ok {
+		return v.(string)
+	}
 	prefix, local := splitTag(tag)
 	uri := NsMap[prefix]
 	if uri == "" {
 		return ""
 	}
-	return fmt.Sprintf("{%s}%s", uri, local)
+	out := "{" + uri + "}" + local
+	qnCache.Store(tag, out)
+	return out
 }
 
 // splitTag splits a "prefix:local" string into (prefix, local). If there is
@@ -119,7 +131,7 @@ func (t NamespacePrefixedTag) String() string {
 
 // ClarkName returns the Clark notation: {URI}local.
 func (t NamespacePrefixedTag) ClarkName() string {
-	return fmt.Sprintf("{%s}%s", t.nsURI, t.localPart)
+	return "{" + t.nsURI + "}" + t.localPart
 }
 
 // LocalPart returns the local (unprefixed) portion of the tag name.

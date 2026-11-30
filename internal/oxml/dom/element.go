@@ -233,7 +233,7 @@ func (e *Element) ClarkTag() string {
 	if e.uri == "" {
 		return e.local
 	}
-	return fmt.Sprintf("{%s}%s", e.uri, e.local)
+	return "{" + e.uri + "}" + e.local
 }
 
 // URI returns the element's namespace URI.
@@ -334,9 +334,9 @@ func (e *Element) serialize(buf *bytes.Buffer, depth int, nsGen *int) {
 	for uri, prefix := range uriPrefix {
 		if !uriFound[uri] {
 			if prefix == "" {
-				buf.WriteString(fmt.Sprintf(` xmlns="%s"`, uri))
+				fmt.Fprintf(buf, ` xmlns="%s"`, uri)
 			} else {
-				buf.WriteString(fmt.Sprintf(` xmlns:%s="%s"`, prefix, uri))
+				fmt.Fprintf(buf, ` xmlns:%s="%s"`, prefix, uri)
 			}
 		}
 	}

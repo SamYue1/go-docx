@@ -1,6 +1,8 @@
 package otable
 
 import (
+	"strings"
+
 	"github.com/SamYue1/go-docx/internal/otext"
 	"github.com/SamYue1/go-docx/internal/oxml"
 	"github.com/SamYue1/go-docx/internal/oxml/dom"
@@ -34,14 +36,14 @@ func (c *Cell) Text() string {
 	if c == nil || c.tc == nil {
 		return ""
 	}
-	var result string
+	var b strings.Builder
 	for i, p := range c.Paragraphs() {
 		if i > 0 {
-			result += "\n"
+			b.WriteByte('\n')
 		}
-		result += p.Text()
+		b.WriteString(p.Text())
 	}
-	return result
+	return b.String()
 }
 
 // SetText replaces all cell content with a single paragraph containing the
@@ -83,14 +85,14 @@ func (c *Cell) AddTable() *Table {
 	colWidth := cellWidth / shared.Length(cols)
 	tbl := oxml.NewCT_Tbl()
 	grid := oxml.NewCT_TblGrid()
-	for i := 0; i < cols; i++ {
+	for range cols {
 		gc := oxml.NewCT_TblGridCol(int(colWidth.Twips()))
 		grid.Element.AddChild(gc.Element)
 	}
 	tbl.Element.AddChild(grid.Element)
-	for r := 0; r < rows; r++ {
+	for range rows {
 		tr := oxml.NewCT_Row()
-		for cIdx := 0; cIdx < cols; cIdx++ {
+		for range cols {
 			tc := oxml.NewCT_Tc()
 			tcPr := tc.GetOrAddTcPr()
 			tcW := tcPr.GetOrAddTcW()
@@ -222,22 +224,10 @@ func (c *Cell) Merge(other *Cell) *Cell {
 		return nil
 	}
 
-	topRow := cRowIdx
-	if oRowIdx < topRow {
-		topRow = oRowIdx
-	}
-	leftCol := cColIdx
-	if oColIdx < leftCol {
-		leftCol = oColIdx
-	}
-	bottomRow := cRowIdx
-	if oRowIdx > bottomRow {
-		bottomRow = oRowIdx
-	}
-	rightCol := cColIdx
-	if oColIdx > rightCol {
-		rightCol = oColIdx
-	}
+	topRow := min(cRowIdx, oRowIdx)
+	leftCol := min(cColIdx, oColIdx)
+	bottomRow := max(cRowIdx, oRowIdx)
+	rightCol := max(cColIdx, oColIdx)
 
 	topLeftRow := rows[topRow]
 	physCells := topLeftRow.tr.Tc_lst()
@@ -437,11 +427,11 @@ func (c *Cell) Tables() []*Table {
 
 // IterInnerContent returns a slice of Paragraph and Table objects
 // representing the direct child content of this cell, in document order.
-func (c *Cell) IterInnerContent() []interface{} {
+func (c *Cell) IterInnerContent() []any {
 	if c == nil || c.tc == nil {
 		return nil
 	}
-	var items []interface{}
+	var items []any
 	for _, child := range c.tc.Element.Children() {
 		switch child.Local() {
 		case "p":

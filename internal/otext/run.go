@@ -15,7 +15,7 @@ import (
 // font formatting, and drawing elements.
 type Run struct {
 	r    *text.CT_R
-	part interface{}
+	part any
 }
 
 // NewRun creates a Run wrapping the given CT_R.
@@ -37,14 +37,14 @@ func (rn *Run) Text() string {
 	if rn == nil || rn.r == nil {
 		return ""
 	}
-	var result string
+	var b strings.Builder
 	for _, t := range rn.r.T_lst() {
-		result += t.Text()
+		b.WriteString(t.Text())
 	}
 	for range rn.r.Br_lst() {
-		result += "\n"
+		b.WriteByte('\n')
 	}
-	return result
+	return b.String()
 }
 
 // AddText appends a w:t text element to the run. Carriage returns (\r) are
@@ -163,7 +163,7 @@ func (rn *Run) SetStyle(name string) {
 }
 
 // SetPart sets the DocumentPart provider for this run.
-func (rn *Run) SetPart(provider interface{}) {
+func (rn *Run) SetPart(provider any) {
 	if rn == nil {
 		return
 	}
@@ -180,11 +180,11 @@ func (rn *Run) Clear() {
 
 // IterInnerContent returns a slice of the run's children as string, *RenderedPageBreak,
 // or *dom.Element (for drawing) values.
-func (rn *Run) IterInnerContent() []interface{} {
+func (rn *Run) IterInnerContent() []any {
 	if rn == nil || rn.r == nil {
 		return nil
 	}
-	var items []interface{}
+	var items []any
 	for _, c := range rn.r.Element.Children() {
 		tag := c.ClarkTag()
 		switch tag {

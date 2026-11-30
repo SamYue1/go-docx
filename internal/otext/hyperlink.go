@@ -4,6 +4,8 @@
 package otext
 
 import (
+	"strings"
+
 	"github.com/SamYue1/go-docx/internal/opc"
 	"github.com/SamYue1/go-docx/internal/oxml/ns"
 	text "github.com/SamYue1/go-docx/internal/oxml/text"
@@ -15,7 +17,7 @@ type Hyperlink struct {
 	h      *text.CT_Hyperlink
 	parent *Paragraph
 	rels   *opc.Relationships
-	part   interface{}
+	part   any
 }
 
 // NewHyperlink creates a Hyperlink wrapping the given CT_Hyperlink.
@@ -53,13 +55,13 @@ func (hl *Hyperlink) Text() string {
 	if hl == nil || hl.h == nil {
 		return ""
 	}
-	var result string
+	var b strings.Builder
 	for _, r := range hl.h.R_lst() {
 		for _, t := range r.T_lst() {
-			result += t.Text()
+			b.WriteString(t.Text())
 		}
 	}
-	return result
+	return b.String()
 }
 
 // Runs returns all runs within the hyperlink in document order.
@@ -98,7 +100,7 @@ func (hl *Hyperlink) ContainsPageBreak() bool {
 }
 
 // SetPart sets the DocumentPart provider for this hyperlink.
-func (hl *Hyperlink) SetPart(provider interface{}) {
+func (hl *Hyperlink) SetPart(provider any) {
 	if hl == nil {
 		return
 	}
