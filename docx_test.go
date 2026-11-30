@@ -54,8 +54,7 @@ func TestDescribeDocxPackage(t *testing.T) {
 	})
 
 	t.Run("it_uses_header_footer_constants", func(t *testing.T) {
-		var hft docx.HeaderFooterType
-		hft = docx.HeaderFooterDefault
+		hft := docx.HeaderFooterDefault
 		assert.Equal(t, docx.HeaderFooterType(0), hft)
 	})
 }
