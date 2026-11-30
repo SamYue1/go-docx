@@ -1,0 +1,67 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Cancel superseded runs on the same ref: pushing three commits in a row
+# leaves one run instead of three.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  # Required by golangci-lint-action to annotate findings on pull requests.
+  pull-requests: read
+
+env:
+  # Pure-Go project: no cgo needed, and it keeps the toolchain self-contained.
+  CGO_ENABLED: "0"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: unit tests
+        run: go test ./...
+
+      - name: acceptance tests (godog)
+        run: go test ./test/features/ -count=1
+
+      - name: coverage (BDD, full package set)
+        run: go test ./test/features/ -coverpkg=./... -cover -count=1
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # cache: false on purpose. golangci-lint-action restores its own cache for
+      # the lint results; letting setup-go cache the module tree as well makes the
+      # two @actions/cache layers collide ("files already exist"), which shows up
+      # as a warning and can mask real findings.
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      # Action v7+ is required for golangci-lint v2; .golangci.yml uses the v2 schema.
+      # Pinned rather than "latest" so a new lint release cannot turn CI red on its
+      # own — bump this together with the local version.
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15.0

@@ -1,0 +1,50 @@
+version: "2"
+
+# Correctness linters are errors. Quickfix (QF*) checks are left at their
+# golangci-lint default (which is "all", unlike bare staticcheck's "default"),
+# with two deliberate exceptions and one scoped exclusion.
+#
+# Why each deviation exists:
+#
+#   QF1001 (De Morgan's law)  — off. `!(a && b)` often states the intent more
+#     directly than `!a || !b`; it is a pure symbol rewrite with no benefit.
+#
+#   QF1008 (omit embedded field from selector) — off. In this repo the explicit
+#     `.Element` / `.Part` selector marks a deliberate layer crossing from the
+#     object layer down to the XML DOM / OPC layer. Dropping it erases that
+#     boundary in reading. The codebase is uniform at 442 sites today; the rule
+#     only flags the few where omission happens to still compile, so honouring
+#     it piecemeal would introduce inconsistency rather than remove it.
+#
+#   QF1003 (if/else chain -> tagged switch) — ON, except under test/features/.
+#     The only current hits are parameter dispatch in the BDD glue layer, where a
+#     switch buys little and steps.go is already large. Excluding the directory
+#     keeps the rule live for real code.
+linters:
+  default: standard
+  enable:
+    - errcheck
+    - staticcheck
+    - unused
+  settings:
+    staticcheck:
+      checks:
+        - "all"
+        - "-ST1000"  # header comment on package
+        - "-ST1003"  # initialism capitalisation (upstream names kept)
+        - "-ST1020"  # doc comment on exported type
+        - "-ST1021"  # doc comment on exported function
+        - "-ST1022"  # doc comment on exported var
+        - "-QF1001"  # De Morgan's law
+        - "-QF1008"  # omit the embedded field from a selector
+  exclusions:
+    generated: lax
+    rules:
+      - linters:
+          - staticcheck
+        path: ^test/features/
+        text: QF1003
+
+formatters:
+  enable:
+    - gofmt

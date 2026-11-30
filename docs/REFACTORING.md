@@ -1,5 +1,7 @@
 # python-docx → Go Complete Refactoring Plan
 
+**English** | [简体中文](REFACTORING_zh.md)
+
 > Goal: fully refactor `python-docx` (v1.2.0, reading and writing Microsoft Word 2007+ `.docx`) into Go, with equivalent coverage of **features / tests / documentation**, replacing all underlying libraries with Go's **existing** libraries (stdlib first, battle-tested Go community libraries where necessary). This document does not fabricate APIs; all referenced third-party libraries are verified to exist.
 
 ---
@@ -469,7 +471,7 @@ Style leans toward Go conventions rather than copying Python testing habits:
 
 - **Table-driven first**: multiple inputs/branches use `cases := []struct{name string; ...}{...}` + `t.Run(c.name, …)`, carrying BDD names (`it_can_add_a_row`) as subtest names; minimize one-function-per-`Test*` patterns.
 - **Package boundary**: public API (root `docx` package) uses **external test package** `package docx_test`, verifying only through exported APIs to prevent depending on internals; `internal/*` uses in-package tests `package oxml` for direct access to private members (Go allows same-package access).
-- **Parallelism**: subtests with no shared state add `t.Parallel()`; **note** that `t.Parallel()` interacts with closure capture of loop variables — variables must be captured explicitly or use Go 1.22+'s per-iteration scoping.
+- **Parallelism**: subtests with no shared state add `t.Parallel()`; the module targets Go 1.26, so per-iteration loop-variable scoping applies and explicit capture is no longer needed.
 - **Helpers and construction**: repeated construction goes in `t.Helper()`-annotated helpers; DOM construction uses `oxml.Elem("w:p", …)`, assertions against snippets use `snippetSeq(name)` — **do not** port pyparsing/CXEL.
 - **Assertions**: use `testify/assert` (existing library) for equality/containment assertions, avoiding large handwritten `if + t.Errorf` blocks; but **do not import a third-party library for every comparison** — when semantics are clear, zero-dependency `cmp`-style approaches are fine.
 - **Fakes over mocks**: dependencies are injected via **interfaces**; prefer handwritten fakes (Go convention, zero dependencies) first; use `testify/mock` or `go.uber.org/mock` for larger interfaces or dynamic behavior — **do not** mock value types, structs, or named package types.
@@ -526,7 +528,7 @@ go-docx/
     features/features_test.go    # TestMain + TestSuite
     testdata/                    # snippets/*.txt + *.docx + images
   docs/                          # mkdocs-material (migrated from Sphinx)
-  .github/workflows/             # Go matrix (trims 1.21–latest) + golangci-lint
+  .github/workflows/             # vet + unit + godog acceptance + golangci-lint
 ```
 
 ---
@@ -586,7 +588,8 @@ Each phase defines acceptance commands: `go vet ./... && go test ./...` (unit te
 
 ## 12. References (Verifiable)
 
-- Project structure: read from `../python-docx/src/docx/`, `../python-docx/tests/`, `../python-docx/features/`, `../python-docx/pyproject.toml`, `../python-docx/Makefile`, `../python-docx/tox.ini`, `../python-docx/requirements*.txt`, `../python-docx/AGENTS.md`, `../python-docx/.projections.json`.
+- Project structure: read from `../python-docx/src/docx/`, `../python-docx/tests/`, `../python-docx/features/`, `../python-docx/pyproject.toml`, `../python-docx/Makefile`, `../python-docx/tox.ini`, `../python-docx/requirements*.txt`, `../python-docx/.projections.json`.
+- To resolve those `../python-docx/...` paths locally, check out upstream v1.2.0 beside this repo as a worktree, e.g. `git -C <upstream-clone> worktree add ../python-docx e454546 --detach`.
 - Core mechanisms: read from `../python-docx/src/docx/oxml/{ns,parser,xmlchemy,simpletypes}.py`, `../python-docx/src/docx/oxml/__init__.py`, `../python-docx/src/docx/opc/package.py`, `../python-docx/src/docx/image/*`.
 - Feature checklist: read from `../python-docx/features/*.feature` (67 files), `../python-docx/features/steps/` (22 files).
 - godog: `/cucumber/godog` (verified via Context7; `godog.TestSuite`+`TestMain` runs in-process with `go test`).

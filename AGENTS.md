@@ -1,6 +1,6 @@
 # go-docx Development Guide
 
-Go rewrite of `python-docx` (v1.2.0). WIP — unit tests mostly green, acceptance tests partially passing (~200/650 scenarios).
+Go rewrite of `python-docx` (v1.2.0). WIP, but the acceptance suite is green: all 650 godog scenarios / 1856 steps pass against the 67 reused upstream `.feature` files.
 
 ## Dependencies
 
@@ -12,9 +12,10 @@ Two external test-only deps (`go.mod`): `cucumber/godog`, `stretchr/testify`. **
 go vet ./...                     # must pass before commit
 go test ./...                    # unit tests (all packages)
 go test ./test/features/         # BDD acceptance tests (godog, 67 .feature files)
+go test ./test/features/ -coverpkg=./... -cover   # real coverage incl. BDD (~71%)
 ```
 
-No Makefile, no CI, no golangci-lint config yet.
+`make check` runs vet + unit + acceptance + lint in one shot. CI (`.github/workflows/test.yml`) runs the same gates on every push; `golangci-lint` config is `.golangci.yml`.
 
 ## Key Architecture
 
@@ -50,7 +51,7 @@ Cross-package dep direction: `public → internal → oxml/opc`. No circular dep
 
 ## Step Definitions
 
-All BDD step implementations are in the single file `test/features/steps/steps.go` (~4400 lines, growing). Step patterns and feature files follow the upstream python-docx Gherkin spec. When adding a new step:
+All BDD step implementations are in the single file `test/features/steps/steps.go` (~7000 lines, growing). Step patterns and feature files follow the upstream python-docx Gherkin spec. When adding a new step:
 1. Add Go code to the relevant `internal/` package (e.g., Font property → `internal/otext/font.go`)
 2. Wire the step in `steps.go` with `ctx.Step(pattern, handler)`
 3. The step handler extracts state from `s.document` / `s.paragraph` / `s.run` etc. (see `featureSuite` struct)
@@ -68,11 +69,18 @@ All BDD step implementations are in the single file `test/features/steps/steps.g
 
 ## Project Status
 
+All numbers below are measured, not aspirational:
+
 | Metric | Count |
 |--------|-------|
-| Unit test packages | 18 pass, 0 fail |
-| BDD feature files | 67 |
-| BDD scenarios (total) | 239 (115 Scenario + 124 Scenario Outline) |
-| Go files | 119 in `internal/`, 123 total |
+| `go build` / `go vet` | clean |
+| Unit test packages | 20 pass, 0 fail |
+| BDD feature files | 67 (byte-identical to upstream) |
+| BDD scenarios declared | 239 (115 Scenario + 124 Scenario Outline) |
+| BDD scenarios executed | 650 (godog expands Outline example rows) |
+| BDD steps executed | 1856, all pass |
+| Coverage (BDD, `-coverpkg=./...`) | ~71% |
+| Runtime dependencies | 0 |
+| Go files | 121 in `internal/` (incl. tests), 126 total |
 
 If docs conflict with executable source, trust the executable source.

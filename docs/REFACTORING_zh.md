@@ -1,5 +1,7 @@
 # python-docx → Go 完整重构方案
 
+[English](REFACTORING.md) | **简体中文**
+
 > 目标：把 `python-docx`（v1.2.0，读写 Microsoft Word 2007+ `.docx`）完整重构到 Go 语言，等价覆盖**特性 / 测试 / 文档**，并将原项目所依赖的全部基础类库替换为 Go **既有**库（标准库优先，必要时采用 Go 社区成熟库）。本文档不臆造 API，凡引用第三方库均以已验证存在为准。
 
 ---
@@ -469,7 +471,7 @@ func TestDescribeLength(t *testing.T) {
 
 - **表驱动优先**：多输入/多分支用 `cases := []struct{name string; ...}{...}` + `t.Run(c.name, …)`，顺承 BDD 名（`it_can_add_a_row`）做子测试名；少写一函数一 `Test*`。
 - **包边界**：公开 API（根包 `docx`）用**外部测试包** `package docx_test`，只能通过导出 API 验证，防止依赖内部细节；`internal/*` 用同包测试 `package oxml`，需访问私有成员时直接用（Go 允许同包）。
-- **并行**：无共享状态的子测试加 `t.Parallel()`；**注意** `t.Parallel()` 会与闭包捕获的循环变量交互，循环变量需显式捕获或用 Go 1.22+ 的 per-iteration 作用域。
+- **并行**：无共享状态的子测试加 `t.Parallel()`；模块目标为 Go 1.26，循环变量已是 per-iteration 作用域，无需再显式捕获。
 - **helper 与构造**：重复构造放 `t.Helper()` 标注的 helper；DOM 构造用 `oxml.Elem("w:p", …)`，断言对照片段用 `snippetSeq(name)`——**不**回退移植 pyparsing/CXEL。
 - **断言**：用 `testify/assert`（既有库）做相等/包含类断言，避免大段手写 `if + t.Errorf`；但**不为每个比较都引第三方**，语义清楚处直接用 `cmp` 思路的零依赖写法也可。
 - **fake 优先于 mock**：依赖通过**接口**注入，先写手写 fake（Go 惯例、零依赖）；接口面较大或需动态行为时再用 `testify/mock` 或 `go.uber.org/mock` 生成——值类型、struct、具名包类型**不要** mock。
@@ -526,7 +528,7 @@ go-docx/
     features/features_test.go    # TestMain + TestSuite
     testdata/                    # snippets/*.txt + *.docx + 图片
   docs/                          # mkdocs-material（迁移自 Sphinx）
-  .github/workflows/             # Go matrix(trims 1.21–latest) + golangci-lint
+  .github/workflows/             # vet + 单元 + godog 验收 + golangci-lint
 ```
 
 ---
@@ -586,7 +588,8 @@ go-docx/
 
 ## 12. 参考来源（可验证）
 
-- 项目结构：`../python-docx/src/docx/`、`../python-docx/tests/`、`../python-docx/features/`、`../python-docx/pyproject.toml`、`../python-docx/Makefile`、`../python-docx/tox.ini`、`../python-docx/requirements*.txt`、`../python-docx/AGENTS.md`、`../python-docx/.projections.json` 实读。
+- 项目结构：`../python-docx/src/docx/`、`../python-docx/tests/`、`../python-docx/features/`、`../python-docx/pyproject.toml`、`../python-docx/Makefile`、`../python-docx/tox.ini`、`../python-docx/requirements*.txt`、`../python-docx/.projections.json` 实读。
+- 本机要让这些 `../python-docx/...` 路径可用，把上游 v1.2.0 作为 worktree 检出到本仓库旁：`git -C <上游 clone> worktree add ../python-docx e454546 --detach`。
 - 核心机制：`../python-docx/src/docx/oxml/{ns,parser,xmlchemy,simpletypes}.py`、`../python-docx/src/docx/oxml/__init__.py`、`../python-docx/src/docx/opc/package.py`、`../python-docx/src/docx/image/*` 实读。
 - 特性清单：`../python-docx/features/*.feature`（67 文件）、`../python-docx/features/steps/`（22 文件）实读。
 - godog：`/cucumber/godog`（Context7 已验证，`godog.TestSuite`+`TestMain` 与 `go test` 同进程）。
