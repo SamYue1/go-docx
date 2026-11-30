@@ -122,7 +122,7 @@ Submit via TDD: `make check` must pass (vet, unit tests, the 650-scenario accept
 
 ## License
 
-MIT, same as upstream [python-docx](https://github.com/python-openxml/python-docx).
+MIT, same as upstream [python-docx](https://github.com/python-openxml/python-docx). [`LICENSE`](LICENSE) retains both the upstream copyright (Steve Canny, 2013) and this project's, as MIT requires for derived work.
 
 ## Acknowledgements
 

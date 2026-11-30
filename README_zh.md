@@ -122,7 +122,7 @@ golangci-lint run ./...
 
 ## 许可
 
-MIT，与上游 [python-docx](https://github.com/python-openxml/python-docx) 一致。
+MIT，与上游 [python-docx](https://github.com/python-openxml/python-docx) 一致。[`LICENSE`](LICENSE) 按 MIT 对衍生作品的要求，同时保留上游版权（Steve Canny，2013）与本项目版权。
 
 ## 致谢
 
