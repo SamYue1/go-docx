@@ -178,12 +178,13 @@ func (sr *SerializedRelationship) TargetRef() string {
 }
 
 // TargetPartname resolves the target reference against the base URI to
-// produce an absolute PackURI. Panics if called on an external relationship.
-func (sr *SerializedRelationship) TargetPartname() PackURI {
+// produce an absolute PackURI. It returns ("", false) for an external
+// relationship, whose target has no part name.
+func (sr *SerializedRelationship) TargetPartname() (PackURI, bool) {
 	if sr.IsExternal() {
-		panic("target_partname is undefined for external relationships")
+		return "", false
 	}
-	return FromRelRef(sr.baseURI, sr.targetRef)
+	return FromRelRef(sr.baseURI, sr.targetRef), true
 }
 
 // SerializedRelationships holds a list of SerializedRelationship items
@@ -254,8 +255,8 @@ func walkPhysParts(physReader PhysPkgReader, srels *SerializedRelationships, con
 		if srel.IsExternal() {
 			continue
 		}
-		partname := srel.TargetPartname()
-		if visited[partname] {
+		partname, ok := srel.TargetPartname()
+		if !ok || visited[partname] {
 			continue
 		}
 		visited[partname] = true

@@ -30,7 +30,7 @@ func TestDescribeOpcPackage(t *testing.T) {
 		partname, _ := NewPackURI("/word/document.xml")
 		part := NewPart(partname, CT_WML_DOCUMENT_MAIN, nil, nil)
 
-		rel := pkg.LoadRel("http://rel/type", part, "rId99", false)
+		rel := pkg.LoadPartRel("http://rel/type", part, "rId99")
 		assert.Equal(t, "rId99", rel.RID())
 		assert.Equal(t, "http://rel/type", rel.RelType())
 		assert.False(t, rel.IsExternal())
@@ -60,8 +60,8 @@ func TestDescribeOpcPackage(t *testing.T) {
 		part1 := NewPart("/word/document.xml", CT_WML_DOCUMENT_MAIN, nil, nil)
 		part2 := NewPart("/word/styles.xml", CT_WML_STYLES, nil, nil)
 
-		pkg.LoadRel("http://rel/a", part1, "rId1", false)
-		part1.LoadRel("http://rel/b", part2, "rId2", false)
+		pkg.LoadPartRel("http://rel/a", part1, "rId1")
+		part1.LoadPartRel("http://rel/b", part2, "rId2")
 
 		parts := pkg.Parts()
 		assert.Equal(t, 2, len(parts))
@@ -73,8 +73,8 @@ func TestDescribeOpcPackage(t *testing.T) {
 		pkg := NewOpcPackage()
 		part1 := NewPart("/word/document.xml", CT_WML_DOCUMENT_MAIN, nil, nil)
 
-		pkg.LoadRel("http://rel/a", part1, "rId1", false)
-		pkg.LoadRel("http://external", "http://example.com", "rId2", true)
+		pkg.LoadPartRel("http://rel/a", part1, "rId1")
+		pkg.LoadExtRel("http://external", "http://example.com", "rId2")
 
 		parts := pkg.Parts()
 		assert.Equal(t, 1, len(parts))
@@ -85,9 +85,9 @@ func TestDescribeOpcPackage(t *testing.T) {
 		part1 := NewPart("/word/document.xml", CT_WML_DOCUMENT_MAIN, nil, nil)
 		part2 := NewPart("/word/styles.xml", CT_WML_STYLES, nil, nil)
 
-		pkg.LoadRel("http://rel/a", part1, "rId1", false)
-		part1.LoadRel("http://rel/b", part2, "rId2", false)
-		part2.LoadRel("http://rel/c", part1, "rId3", false)
+		pkg.LoadPartRel("http://rel/a", part1, "rId1")
+		part1.LoadPartRel("http://rel/b", part2, "rId2")
+		part2.LoadPartRel("http://rel/c", part1, "rId3")
 
 		parts := pkg.Parts()
 		assert.Equal(t, 2, len(parts), "should not double-count part1 via cycle")
@@ -104,8 +104,8 @@ func TestDescribeOpcPackage(t *testing.T) {
 		pkg := NewOpcPackage()
 		part1 := NewPart("/foo/bar/baz1.xml", "content/type", nil, nil)
 		part2 := NewPart("/foo/bar/baz2.xml", "content/type", nil, nil)
-		pkg.LoadRel("http://rel/a", part1, "rId1", false)
-		part1.LoadRel("http://rel/b", part2, "rId2", false)
+		pkg.LoadPartRel("http://rel/a", part1, "rId1")
+		part1.LoadPartRel("http://rel/b", part2, "rId2")
 
 		pn := pkg.NextPartname("/foo/bar/baz%d.xml")
 		assert.Equal(t, PackURI("/foo/bar/baz3.xml"), pn)
@@ -115,8 +115,8 @@ func TestDescribeOpcPackage(t *testing.T) {
 		pkg := NewOpcPackage()
 		part2 := NewPart("/foo/bar/baz2.xml", "content/type", nil, nil)
 		part3 := NewPart("/foo/bar/baz3.xml", "content/type", nil, nil)
-		pkg.LoadRel("http://rel/a", part2, "rId1", false)
-		part2.LoadRel("http://rel/b", part3, "rId2", false)
+		pkg.LoadPartRel("http://rel/a", part2, "rId1")
+		part2.LoadPartRel("http://rel/b", part3, "rId2")
 
 		pn := pkg.NextPartname("/foo/bar/baz%d.xml")
 		assert.Equal(t, PackURI("/foo/bar/baz1.xml"), pn)
@@ -125,7 +125,7 @@ func TestDescribeOpcPackage(t *testing.T) {
 	t.Run("it_can_find_a_part_related_by_reltype", func(t *testing.T) {
 		pkg := NewOpcPackage()
 		docPart := NewPart("/word/document.xml", CT_WML_DOCUMENT_MAIN, nil, nil)
-		pkg.LoadRel(RT_OFFICE_DOCUMENT, docPart, "rId1", false)
+		pkg.LoadPartRel(RT_OFFICE_DOCUMENT, docPart, "rId1")
 
 		found := pkg.PartRelatedBy(RT_OFFICE_DOCUMENT)
 		assert.Equal(t, docPart, found)
@@ -139,7 +139,7 @@ func TestDescribeOpcPackage(t *testing.T) {
 	t.Run("it_provides_main_document_part", func(t *testing.T) {
 		pkg := NewOpcPackage()
 		docPart := NewPart("/word/document.xml", CT_WML_DOCUMENT_MAIN, nil, nil)
-		pkg.LoadRel(RT_OFFICE_DOCUMENT, docPart, "rId1", false)
+		pkg.LoadPartRel(RT_OFFICE_DOCUMENT, docPart, "rId1")
 
 		main := pkg.MainDocumentPart()
 		assert.Equal(t, docPart, main)
@@ -161,8 +161,8 @@ func TestDescribeOpcPackage(t *testing.T) {
 		pkg := NewOpcPackage()
 		part1 := NewPart("/word/document.xml", CT_WML_DOCUMENT_MAIN, nil, nil)
 		part2 := NewPart("/word/styles.xml", CT_WML_STYLES, nil, nil)
-		pkg.LoadRel("http://rel/a", part1, "rId1", false)
-		part1.LoadRel("http://rel/b", part2, "rId2", false)
+		pkg.LoadPartRel("http://rel/a", part1, "rId1")
+		part1.LoadPartRel("http://rel/b", part2, "rId2")
 
 		itParts := pkg.IterParts()
 		assert.Equal(t, 2, len(itParts))
@@ -171,7 +171,7 @@ func TestDescribeOpcPackage(t *testing.T) {
 	t.Run("it_calls_before_marshal_on_all_parts_before_save", func(t *testing.T) {
 		pkg := NewOpcPackage()
 		part1 := NewPart("/word/document.xml", CT_WML_DOCUMENT_MAIN, nil, nil)
-		pkg.LoadRel(RT_OFFICE_DOCUMENT, part1, "rId1", false)
+		pkg.LoadPartRel(RT_OFFICE_DOCUMENT, part1, "rId1")
 
 		var buf bytes.Buffer
 		err := pkg.SaveToWriter(&buf)
@@ -182,7 +182,7 @@ func TestDescribeOpcPackage(t *testing.T) {
 	t.Run("it_can_save_to_path", func(t *testing.T) {
 		pkg := NewOpcPackage()
 		part1 := NewPart("/word/document.xml", CT_WML_DOCUMENT_MAIN, nil, nil)
-		pkg.LoadRel(RT_OFFICE_DOCUMENT, part1, "rId1", false)
+		pkg.LoadPartRel(RT_OFFICE_DOCUMENT, part1, "rId1")
 
 		tmpDir := t.TempDir()
 		pkgPath := filepath.Join(tmpDir, "test.docx")
@@ -200,7 +200,7 @@ func TestDescribeOpcPackage(t *testing.T) {
 	t.Run("it_round_trips_open_and_save", func(t *testing.T) {
 		pkg := NewOpcPackage()
 		docPart := NewPart("/word/document.xml", CT_WML_DOCUMENT_MAIN, []byte("<w:document/>"), nil)
-		pkg.LoadRel(RT_OFFICE_DOCUMENT, docPart, "rId1", false)
+		pkg.LoadPartRel(RT_OFFICE_DOCUMENT, docPart, "rId1")
 
 		var buf bytes.Buffer
 		err := pkg.SaveToWriter(&buf)

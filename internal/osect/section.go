@@ -31,7 +31,7 @@ type Section struct {
 
 // SetPart sets the DocumentPart provider. Section maintains its own references
 // (rels, pkg), so this is a no-op for consistency with the PartHolder interface.
-func (s *Section) SetPart(provider interface{}) {
+func (s *Section) SetPart(provider any) {
 	// Section has its own rels and pkg references set via SetRels and SetPackage.
 }
 
@@ -436,7 +436,7 @@ func (s *Section) SetDifferentFirstPageHeaderFooter(val bool) {
 
 // IterInnerContent returns the child items (paragraphs and tables) of this
 // section. Currently a placeholder returning nil.
-func (s *Section) IterInnerContent() []interface{} {
+func (s *Section) IterInnerContent() []any {
 	if s == nil {
 		return nil
 	}
@@ -525,11 +525,11 @@ func (hf *HeaderFooter) hdrFtrElement() (*dom.Element, error) {
 		return nil, nil
 	}
 	rel := hf.rels.Get(rId)
-	if rel == nil || rel.IsExternal() {
+	if rel == nil {
 		return nil, nil
 	}
-	part := rel.TargetPart()
-	if part == nil {
+	part, ok := rel.TargetPart()
+	if !ok || part == nil {
 		return nil, nil
 	}
 	blob := part.Blob()
@@ -607,12 +607,7 @@ func (hf *HeaderFooter) ensureRef() {
 	el := dom.NewElement(ns.NsMap["w"], elemLocal)
 	partname := hf.pkg.NextPartname("/word/" + elemLocal + "{1}.xml")
 	part := opc.NewPart(partname, contentType, []byte(el.String()), hf.pkg)
-	hf.rels.AddRelationship(
-		opc.RT_HEADER,
-		part,
-		rId,
-		false,
-	)
+	hf.rels.AddPartRelationship(opc.RT_HEADER, part, rId)
 	if hf.isFooter {
 		hf.sectPr.AddFooterReference(hf.typ, rId)
 	} else {
@@ -691,12 +686,12 @@ func (hf *HeaderFooter) Tables() []*otable.Table {
 
 // IterInnerContent returns the child items (paragraphs and tables) of this
 // header/footer in document order.
-func (hf *HeaderFooter) IterInnerContent() []interface{} {
+func (hf *HeaderFooter) IterInnerContent() []any {
 	root, err := hf.hdrFtrElement()
 	if err != nil || root == nil {
 		return nil
 	}
-	var items []interface{}
+	var items []any
 	for _, child := range root.Children() {
 		switch child.Local() {
 		case "p":

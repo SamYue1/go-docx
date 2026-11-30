@@ -115,10 +115,16 @@ func (pkg *OpcPackage) walkPartsFrom(rels *Relationships, visited map[*Part]bool
 	}
 }
 
-// LoadRel adds a relationship to the package-level relationships with the
-// given type, target, relationship ID, and external flag, then returns it.
-func (pkg *OpcPackage) LoadRel(relType string, target interface{}, rID string, isExternal bool) *Relationship {
-	return pkg.rels.AddRelationship(relType, target, rID, isExternal)
+// LoadPartRel adds an internal relationship to the package-level
+// relationships with the given type, target part, and relationship ID.
+func (pkg *OpcPackage) LoadPartRel(relType string, targetPart *Part, rID string) *Relationship {
+	return pkg.rels.AddPartRelationship(relType, targetPart, rID)
+}
+
+// LoadExtRel adds an external relationship to the package-level
+// relationships with the given type, target reference, and relationship ID.
+func (pkg *OpcPackage) LoadExtRel(relType string, targetRef string, rID string) *Relationship {
+	return pkg.rels.AddExtRelationship(relType, targetRef, rID)
 }
 
 // MainDocumentPart returns the part related to the package by the office
@@ -202,7 +208,7 @@ func Open(r io.ReaderAt, size int64) (*OpcPackage, error) {
 	if err != nil {
 		return nil, fmt.Errorf("opc: failed to open package: %w", err)
 	}
-	defer physReader.Close()
+	defer func() { _ = physReader.Close() }()
 
 	pkgReader, err := PackageReaderFromFile(physReader)
 	if err != nil {
@@ -220,7 +226,7 @@ func OpenFromPath(path string) (*OpcPackage, error) {
 	if err != nil {
 		return nil, fmt.Errorf("opc: failed to open package at '%s': %w", path, err)
 	}
-	defer physReader.Close()
+	defer func() { _ = physReader.Close() }()
 
 	pkgReader, err := PackageReaderFromFile(physReader)
 	if err != nil {
@@ -254,7 +260,7 @@ func (pkg *OpcPackage) Save(w io.Writer) error {
 
 	writer := &PackageWriter{}
 	if err := writer.Write(physWriter, pkg.rels, pkg.Parts()); err != nil {
-		physWriter.Close()
+		_ = physWriter.Close()
 		return err
 	}
 	return physWriter.Close()
@@ -269,7 +275,7 @@ func (pkg *OpcPackage) SaveToWriter(w io.Writer) error {
 	physWriter := NewWriterPhysPkgWriter(w)
 	writer := &PackageWriter{}
 	if err := writer.Write(physWriter, pkg.rels, pkg.Parts()); err != nil {
-		physWriter.Close()
+		_ = physWriter.Close()
 		return err
 	}
 	return physWriter.Close()
@@ -288,7 +294,7 @@ func (pkg *OpcPackage) SaveToPath(path string) error {
 
 	writer := &PackageWriter{}
 	if err := writer.Write(physWriter, pkg.rels, pkg.Parts()); err != nil {
-		physWriter.Close()
+		_ = physWriter.Close()
 		return err
 	}
 	return physWriter.Close()
@@ -321,7 +327,7 @@ func unmarshalParts(pkgReader *PackageReader, pkg *OpcPackage) map[PackURI]*Part
 // into the in-memory part graph. For each serialised part and the package
 // itself, it loads every serialised relationship, resolves the target part
 // from the parts map (or stores the external target string), and calls
-// LoadRel on the source.
+// LoadPartRel/LoadExtRel on the source.
 func unmarshalRelationships(pkgReader *PackageReader, pkg *OpcPackage, parts map[PackURI]*Part) {
 	for _, spart := range pkgReader.IterSparts() {
 		source := parts[spart.partname]
@@ -329,31 +335,35 @@ func unmarshalRelationships(pkgReader *PackageReader, pkg *OpcPackage, parts map
 			continue
 		}
 		for _, srel := range spart.srels.List() {
-			var target interface{}
 			if srel.IsExternal() {
-				target = srel.TargetRef()
-			} else {
-				targetPart := parts[srel.TargetPartname()]
-				if targetPart == nil {
-					continue
-				}
-				target = targetPart
+				source.LoadExtRel(srel.RelType(), srel.TargetRef(), srel.RID())
+				continue
 			}
-			source.LoadRel(srel.RelType(), target, srel.RID(), srel.IsExternal())
+			partname, ok := srel.TargetPartname()
+			if !ok {
+				continue
+			}
+			targetPart := parts[partname]
+			if targetPart == nil {
+				continue
+			}
+			source.LoadPartRel(srel.RelType(), targetPart, srel.RID())
 		}
 	}
 
 	for _, srel := range pkgReader.pkgRels.List() {
-		var target interface{}
 		if srel.IsExternal() {
-			target = srel.TargetRef()
-		} else {
-			targetPart := parts[srel.TargetPartname()]
-			if targetPart == nil {
-				continue
-			}
-			target = targetPart
+			pkg.LoadExtRel(srel.RelType(), srel.TargetRef(), srel.RID())
+			continue
 		}
-		pkg.LoadRel(srel.RelType(), target, srel.RID(), srel.IsExternal())
+		partname, ok := srel.TargetPartname()
+		if !ok {
+			continue
+		}
+		targetPart := parts[partname]
+		if targetPart == nil {
+			continue
+		}
+		pkg.LoadPartRel(srel.RelType(), targetPart, srel.RID())
 	}
 }

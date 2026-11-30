@@ -88,28 +88,28 @@ func (p *Part) SetRels(rels *Relationships) {
 	p.rels = rels
 }
 
-// LoadRel adds a relationship to this part with the given type, target,
-// relationship ID, and external flag, then returns it.
-func (p *Part) LoadRel(relType string, target interface{}, rID string, isExternal bool) *Relationship {
-	return p.Rels().AddRelationship(relType, target, rID, isExternal)
+// LoadPartRel adds an internal relationship to this part with the given
+// type, target part, and relationship ID, then returns it.
+func (p *Part) LoadPartRel(relType string, targetPart *Part, rID string) *Relationship {
+	return p.Rels().AddPartRelationship(relType, targetPart, rID)
 }
 
-// RelateTo creates or retrieves a relationship from this part to the given
-// target. For external relationships target must be a string (the external
-// URI); for internal it must be a *Part. Returns the relationship ID.
-func (p *Part) RelateTo(target interface{}, relType string, isExternal bool) string {
-	if isExternal {
-		targetStr, ok := target.(string)
-		if !ok {
-			panic("opc: external relationship target must be a string")
-		}
-		return p.Rels().GetOrAddExtRel(relType, targetStr)
-	}
-	targetPart, ok := target.(*Part)
-	if !ok {
-		panic("opc: internal relationship target must be a *Part")
-	}
+// LoadExtRel adds an external relationship to this part with the given type,
+// target reference, and relationship ID, then returns it.
+func (p *Part) LoadExtRel(relType string, targetRef string, rID string) *Relationship {
+	return p.Rels().AddExtRelationship(relType, targetRef, rID)
+}
+
+// RelateToPart creates or retrieves a relationship from this part to
+// targetPart and returns the relationship ID.
+func (p *Part) RelateToPart(targetPart *Part, relType string) string {
 	return p.Rels().GetOrAdd(relType, targetPart).RID()
+}
+
+// RelateToExt creates or retrieves an external relationship from this part to
+// the resource at targetRef and returns the relationship ID.
+func (p *Part) RelateToExt(targetRef string, relType string) string {
+	return p.Rels().GetOrAddExtRel(relType, targetRef)
 }
 
 // PartRelatedBy returns the first internal part related to this part by the
@@ -167,19 +167,6 @@ type basePartLoader struct{}
 
 func (l *basePartLoader) Load(partname PackURI, contentType string, blob []byte, pkg *OpcPackage) *Part {
 	return NewPart(partname, contentType, blob, pkg)
-}
-
-// xmlPartLoader is a PartCreator that parses the blob as XML and wraps the
-// result in an XmlPart. If parsing fails it falls back to a plain Part.
-type xmlPartLoader struct{}
-
-func (l *xmlPartLoader) Load(partname PackURI, contentType string, blob []byte, pkg *OpcPackage) *Part {
-	element, err := dom.Parse(blob)
-	if err != nil {
-		return NewPart(partname, contentType, blob, pkg)
-	}
-	xp := newXmlPart(partname, contentType, element, pkg)
-	return xp.Part
 }
 
 // NewPartFromFactory creates a Part using the factory chain:

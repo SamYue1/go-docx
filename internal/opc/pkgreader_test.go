@@ -55,15 +55,17 @@ func TestDescribeSerializedRelationship(t *testing.T) {
 		}
 		for _, c := range cases {
 			srel := NewSerializedRelationship(c.baseURI, "", "", RTM_INTERNAL, c.targetRef)
-			assert.Equal(t, c.expected, srel.TargetPartname())
+			partname, ok := srel.TargetPartname()
+			assert.True(t, ok)
+			assert.Equal(t, c.expected, partname)
 		}
 	})
 
-	t.Run("it_panics_on_target_partname_when_external", func(t *testing.T) {
+	t.Run("it_returns_false_on_target_partname_when_external", func(t *testing.T) {
 		srel := NewSerializedRelationship("/", "rId9", "ReLtYpE", RTM_EXTERNAL, "docProps/core.xml")
-		assert.Panics(t, func() {
-			srel.TargetPartname()
-		})
+		partname, ok := srel.TargetPartname()
+		assert.False(t, ok)
+		assert.Equal(t, PackURI(""), partname)
 	})
 }
 

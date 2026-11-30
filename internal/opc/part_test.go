@@ -102,7 +102,7 @@ func TestDescribePartRelationshipManagementInterface(t *testing.T) {
 		otherPart := NewPart(otherPU, "other/type", nil, nil)
 		part := NewPart(partname, "content_type", nil, nil)
 
-		rel := part.LoadRel("http://rel/type", otherPart, "rId42", false)
+		rel := part.LoadPartRel("http://rel/type", otherPart, "rId42")
 		assert.NotNil(t, rel)
 		assert.Equal(t, "rId42", rel.RID())
 		assert.Equal(t, "http://rel/type", rel.RelType())
@@ -115,10 +115,10 @@ func TestDescribePartRelationshipManagementInterface(t *testing.T) {
 		otherPart := NewPart(otherPU, "other/type", nil, nil)
 		part := NewPart(partname, "content_type", nil, nil)
 
-		rID := part.RelateTo(otherPart, "http://rel/type", false)
+		rID := part.RelateToPart(otherPart, "http://rel/type")
 		assert.Equal(t, "rId1", rID)
 
-		rID2 := part.RelateTo(otherPart, "http://rel/type", false)
+		rID2 := part.RelateToPart(otherPart, "http://rel/type")
 		assert.Equal(t, rID, rID2, "second call should reuse same rId")
 	})
 
@@ -126,10 +126,10 @@ func TestDescribePartRelationshipManagementInterface(t *testing.T) {
 		partname, _ := NewPackURI("/part/name")
 		part := NewPart(partname, "content_type", nil, nil)
 
-		rID := part.RelateTo("https://hyper/link", "http://rel/type", true)
+		rID := part.RelateToExt("https://hyper/link", "http://rel/type")
 		assert.Equal(t, "rId1", rID)
 
-		rID2 := part.RelateTo("https://hyper/link", "http://rel/type", true)
+		rID2 := part.RelateToExt("https://hyper/link", "http://rel/type")
 		assert.Equal(t, rID, rID2, "duplicate external rel should reuse rId")
 	})
 
@@ -138,7 +138,7 @@ func TestDescribePartRelationshipManagementInterface(t *testing.T) {
 		otherPU, _ := NewPackURI("/other/part")
 		otherPart := NewPart(otherPU, "other/type", nil, nil)
 		part := NewPart(partname, "content_type", nil, nil)
-		part.RelateTo(otherPart, "http://rel/type", false)
+		part.RelateToPart(otherPart, "http://rel/type")
 
 		part.DropRel("rId1")
 		assert.Equal(t, "", part.TargetRef("rId1"))
@@ -149,7 +149,7 @@ func TestDescribePartRelationshipManagementInterface(t *testing.T) {
 		otherPU, _ := NewPackURI("/other/part")
 		otherPart := NewPart(otherPU, "other/type", nil, nil)
 		part := NewPart(partname, "content_type", nil, nil)
-		part.RelateTo(otherPart, "http://rel/type", false)
+		part.RelateToPart(otherPart, "http://rel/type")
 
 		found := part.PartRelatedBy("http://rel/type")
 		assert.Equal(t, otherPart, found)
@@ -158,7 +158,7 @@ func TestDescribePartRelationshipManagementInterface(t *testing.T) {
 	t.Run("it_can_find_the_uri_of_an_external_relationship", func(t *testing.T) {
 		partname, _ := NewPackURI("/part/name")
 		part := NewPart(partname, "content_type", nil, nil)
-		part.RelateTo("https://hyper/link", "http://rel/type", true)
+		part.RelateToExt("https://hyper/link", "http://rel/type")
 
 		ref := part.TargetRef("rId1")
 		assert.Equal(t, "https://hyper/link", ref)

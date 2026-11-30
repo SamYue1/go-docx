@@ -90,10 +90,14 @@ func (dp *DocumentPart) SettingsPart() *opc.Part {
 // ImagePart returns the image OPC part identified by the given relationship ID, or nil if not found or external.
 func (dp *DocumentPart) ImagePart(rId string) *opc.Part {
 	rel := dp.part.Rels().Get(rId)
-	if rel == nil || rel.IsExternal() {
+	if rel == nil {
 		return nil
 	}
-	return rel.TargetPart()
+	part, ok := rel.TargetPart()
+	if !ok {
+		return nil
+	}
+	return part
 }
 
 // AddImagePart creates a new OPC image part with the given content type and blob, adds it as a
@@ -114,6 +118,6 @@ func (dp *DocumentPart) AddImagePart(contentType string, blob []byte) (*opc.Part
 	}
 	partname := dp.part.Package().NextPartname("/word/media/image" + ext + "%d")
 	part := opc.NewPart(partname, contentType, blob, dp.part.Package())
-	rId := dp.part.RelateTo(part, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image", false)
+	rId := dp.part.RelateToPart(part, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image")
 	return part, rId
 }

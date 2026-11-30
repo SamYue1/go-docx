@@ -1,9 +1,6 @@
 package opc
 
 import (
-	"bytes"
-	"fmt"
-
 	"github.com/SamYue1/go-docx/internal/oxml/dom"
 )
 
@@ -87,22 +84,4 @@ func findChildrenByLocal(el *dom.Element, local string) []*dom.Element {
 func attrValue(el *dom.Element, local string) string {
 	v, _ := el.GetAttr("", local)
 	return v
-}
-
-// buildBytesFromXML wraps an XML string with the standard XML declaration
-// header and returns the result as a byte slice.
-func buildBytesFromXML(xmlStr string) []byte {
-	var buf bytes.Buffer
-	buf.WriteString(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`)
-	buf.WriteByte('\n')
-	buf.WriteString(xmlStr)
-	buf.WriteByte('\n')
-	return buf.Bytes()
-}
-
-// checkXMLError panics with an OPC XML error message if err is non-nil.
-func checkXMLError(err error) {
-	if err != nil {
-		panic(fmt.Sprintf("opc: XML error: %v", err))
-	}
 }

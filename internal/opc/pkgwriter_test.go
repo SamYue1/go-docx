@@ -102,7 +102,7 @@ func TestDescribePackageWriter(t *testing.T) {
 		part := NewPart(partname, CT_WML_DOCUMENT_MAIN, []byte("<doc/>"), nil)
 		relPartname, _ := NewPackURI("/word/styles.xml")
 		relPart := NewPart(relPartname, CT_WML_STYLES, []byte("<styles/>"), nil)
-		part.RelateTo(relPart, RT_STYLES, false)
+		part.RelateToPart(relPart, RT_STYLES)
 
 		physWriter := &mockPhysPkgWriter{}
 		err := writeParts(physWriter, []*Part{part, relPart})

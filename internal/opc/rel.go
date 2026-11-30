@@ -33,35 +33,29 @@ func NewRelationships(baseURI string) *Relationships {
 	}
 }
 
-// AddRelationship creates a new Relationship with the given parameters and
-// adds it to the collection. For internal relationships, the target must be
-// a *Part and the targetRef is computed as a relative path from baseURI.
-// For external relationships, the target must be a string (the external URI).
-func (rs *Relationships) AddRelationship(relType string, target interface{}, rID string, isExternal bool) *Relationship {
-	var rel *Relationship
-	if isExternal {
-		targetStr, ok := target.(string)
-		if !ok {
-			panic("opc: external relationship target must be a string")
-		}
-		rel = &Relationship{
-			rID:        rID,
-			relType:    relType,
-			targetRef:  targetStr,
-			isExternal: true,
-		}
-	} else {
-		targetPart, ok := target.(*Part)
-		if !ok {
-			panic("opc: internal relationship target must be a *Part")
-		}
-		rel = &Relationship{
-			rID:        rID,
-			relType:    relType,
-			isExternal: false,
-			targetPart: targetPart,
-			targetRef:  targetPart.Partname().RelativeRef(rs.baseURI),
-		}
+// AddPartRelationship creates a relationship from this collection to an
+// internal target part and adds it to the collection. The targetRef is
+// computed as a relative path from the collection's base URI.
+func (rs *Relationships) AddPartRelationship(relType string, targetPart *Part, rID string) *Relationship {
+	rel := &Relationship{
+		rID:        rID,
+		relType:    relType,
+		isExternal: false,
+		targetPart: targetPart,
+		targetRef:  targetPart.Partname().RelativeRef(rs.baseURI),
+	}
+	rs.rels[rID] = rel
+	return rel
+}
+
+// AddExtRelationship creates a relationship from this collection to an
+// external resource identified by targetRef and adds it to the collection.
+func (rs *Relationships) AddExtRelationship(relType string, targetRef string, rID string) *Relationship {
+	rel := &Relationship{
+		rID:        rID,
+		relType:    relType,
+		targetRef:  targetRef,
+		isExternal: true,
 	}
 	rs.rels[rID] = rel
 	return rel
@@ -71,24 +65,24 @@ func (rs *Relationships) AddRelationship(relType string, target interface{}, rID
 // target part, or creates a new one with the next available RID if none
 // matches.
 func (rs *Relationships) GetOrAdd(relType string, targetPart *Part) *Relationship {
-	rel := rs.findMatching(relType, targetPart, false)
+	rel := rs.findMatchingPart(relType, targetPart)
 	if rel != nil {
 		return rel
 	}
 	rID := rs.NextRID()
-	return rs.AddRelationship(relType, targetPart, rID, false)
+	return rs.AddPartRelationship(relType, targetPart, rID)
 }
 
 // GetOrAddExtRel returns the RID of an existing external relationship
 // matching the given type and target ref, or creates a new one and returns
 // its RID.
 func (rs *Relationships) GetOrAddExtRel(relType string, targetRef string) string {
-	rel := rs.findMatching(relType, targetRef, true)
+	rel := rs.findMatchingExt(relType, targetRef)
 	if rel != nil {
 		return rel.rID
 	}
 	rID := rs.NextRID()
-	rs.AddRelationship(relType, targetRef, rID, true)
+	rs.AddExtRelationship(relType, targetRef, rID)
 	return rID
 }
 
@@ -157,27 +151,23 @@ func (rs *Relationships) Delete(rID string) {
 	delete(rs.rels, rID)
 }
 
-// findMatching searches the collection for a relationship matching the given
-// type, target, and external flag. For internal relationships it compares
-// the *Part pointer; for external it compares the target string.
-func (rs *Relationships) findMatching(relType string, target interface{}, isExternal bool) *Relationship {
+// findMatchingPart searches the collection for an internal relationship
+// matching the given type and target part.
+func (rs *Relationships) findMatchingPart(relType string, targetPart *Part) *Relationship {
 	for _, rel := range rs.rels {
-		if rel.relType != relType {
-			continue
+		if rel.relType == relType && !rel.isExternal && rel.targetPart == targetPart {
+			return rel
 		}
-		if rel.isExternal != isExternal {
-			continue
-		}
-		if isExternal {
-			targetStr, ok := target.(string)
-			if ok && rel.targetRef == targetStr {
-				return rel
-			}
-		} else {
-			targetPart, ok := target.(*Part)
-			if ok && rel.targetPart == targetPart {
-				return rel
-			}
+	}
+	return nil
+}
+
+// findMatchingExt searches the collection for an external relationship
+// matching the given type and target reference string.
+func (rs *Relationships) findMatchingExt(relType string, targetRef string) *Relationship {
+	for _, rel := range rs.rels {
+		if rel.relType == relType && rel.isExternal && rel.targetRef == targetRef {
+			return rel
 		}
 	}
 	return nil
@@ -228,13 +218,13 @@ func (rel *Relationship) IsExternal() bool {
 	return rel.isExternal
 }
 
-// TargetPart returns the target *Part for internal relationships. Panics if
-// called on an external relationship.
-func (rel *Relationship) TargetPart() *Part {
+// TargetPart returns the target *Part for internal relationships and true,
+// or (nil, false) for an external relationship, whose target has no part.
+func (rel *Relationship) TargetPart() (*Part, bool) {
 	if rel.isExternal {
-		panic("opc: target_part is undefined for external relationships")
+		return nil, false
 	}
-	return rel.targetPart
+	return rel.targetPart, true
 }
 
 // SetTargetRef updates the target reference string for this relationship.

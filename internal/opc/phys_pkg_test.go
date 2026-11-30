@@ -31,7 +31,7 @@ func TestDescribePhysPkg(t *testing.T) {
 
 		reader, err := NewPhysPkgReader(pkgPath)
 		require.NoError(t, err)
-		defer reader.Close()
+		defer func() { _ = reader.Close() }()
 
 		blob, err := reader.BlobFor(PackURI("/word/document.xml"))
 		require.NoError(t, err)
@@ -55,7 +55,7 @@ func TestDescribePhysPkg(t *testing.T) {
 
 		reader, err := NewPhysPkgReader(pkgPath)
 		require.NoError(t, err)
-		defer reader.Close()
+		defer func() { _ = reader.Close() }()
 
 		rels, err := reader.RelsXMLFor(PackURI("/word/document.xml"))
 		assert.NoError(t, err)
@@ -87,7 +87,7 @@ func TestDescribePhysPkg(t *testing.T) {
 
 		reader, err := NewPhysPkgReader(pkgPath)
 		require.NoError(t, err)
-		defer reader.Close()
+		defer func() { _ = reader.Close() }()
 
 		rels, err := reader.RelsXMLFor(PackURI("/word/document.xml"))
 		require.NoError(t, err)
