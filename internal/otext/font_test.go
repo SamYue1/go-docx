@@ -8,10 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func boolPtr(b bool) *bool {
-	return &b
-}
-
 func TestDescribeFont(t *testing.T) {
 	t.Run("it_sets_and_gets_name", func(t *testing.T) {
 		f := NewFont(text.NewCT_RPr())
@@ -101,7 +97,7 @@ func TestDescribeFont(t *testing.T) {
 	t.Run("it_knows_its_subscript_state", func(t *testing.T) {
 		f := NewFont(text.NewCT_RPr())
 		assert.Nil(t, f.Subscript())
-		f.SetSubscript(boolPtr(true))
+		f.SetSubscript(new(true))
 		assert.True(t, *f.Subscript())
 		f.SetSubscript(nil)
 		assert.Nil(t, f.Subscript())
@@ -110,7 +106,7 @@ func TestDescribeFont(t *testing.T) {
 	t.Run("it_knows_its_superscript_state", func(t *testing.T) {
 		f := NewFont(text.NewCT_RPr())
 		assert.Nil(t, f.Superscript())
-		f.SetSuperscript(boolPtr(true))
+		f.SetSuperscript(new(true))
 		assert.True(t, *f.Superscript())
 		f.SetSuperscript(nil)
 		assert.Nil(t, f.Superscript())

@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/SamYue1/go-docx/internal/oxml/dom"
-	"github.com/SamYue1/go-docx/internal/oxml/ns"
 	"github.com/SamYue1/go-docx/internal/shared"
 	"github.com/stretchr/testify/assert"
 )
@@ -17,16 +16,6 @@ func normalizeXML(s string) string {
 	s = re.ReplaceAllString(s, "><")
 	s = strings.TrimSpace(s)
 	return s
-}
-
-// w creates a DOM element in the w namespace.
-func w(local string) *dom.Element {
-	return dom.NewElement(ns.NsMap["w"], local)
-}
-
-// wAttr sets a w-prefixed attribute.
-func wAttr(e *dom.Element, local, value string) {
-	e.SetAttr(ns.NsMap["w"], local, value)
 }
 
 // parseXML is a helper that parses XML bytes into a DOM element.

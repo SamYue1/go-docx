@@ -37,7 +37,7 @@ func (r *Row) Cells() []*Cell {
 	}
 	vMergeOrigins := make(map[int]*vMergeInfo)
 
-	for i := 0; i < rowIdx; i++ {
+	for i := range rowIdx {
 		prevRow := r.table.Rows()[i]
 		physCells := prevRow.tr.Tc_lst()
 		gPos := 0

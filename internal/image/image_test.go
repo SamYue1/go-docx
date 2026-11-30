@@ -712,9 +712,9 @@ func writeRational(b *bytes.Buffer, num, den uint32) {
 var crcTable [256]uint32
 
 func init() {
-	for i := 0; i < 256; i++ {
+	for i := range 256 {
 		crc := uint32(i)
-		for j := 0; j < 8; j++ {
+		for range 8 {
 			if crc&1 == 1 {
 				crc = 0xEDB88320 ^ (crc >> 1)
 			} else {

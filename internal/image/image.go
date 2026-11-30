@@ -87,7 +87,7 @@ func decodeTIFFDimensions(data []byte) (int, int, error) {
 	numEntries := int(bo.Uint16(data[ifdOffset : ifdOffset+2]))
 	ifdOffset += 2
 	var width, height int
-	for i := 0; i < numEntries; i++ {
+	for i := range numEntries {
 		entryOff := ifdOffset + i*12
 		if entryOff+12 > len(data) {
 			break
@@ -206,7 +206,7 @@ func parseTIFFIFD(data []byte) (float64, float64, int, error) {
 	ifdOffset += 2
 	var xResolution, yResolution float64
 	resolutionUnit := 2
-	for i := 0; i < numEntries; i++ {
+	for i := range numEntries {
 		entryOff := ifdOffset + i*12
 		if entryOff+12 > len(data) {
 			break

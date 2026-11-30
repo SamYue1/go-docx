@@ -93,7 +93,7 @@ func (ts *TabStops) sortedTabs() []*text.CT_TabStop {
 	tabs := ts.tabs.Tab_lst()
 	sorted := make([]*text.CT_TabStop, len(tabs))
 	copy(sorted, tabs)
-	for i := 0; i < len(sorted); i++ {
+	for i := range len(sorted) {
 		for j := i + 1; j < len(sorted); j++ {
 			pi := tabStopRawPos(sorted[i])
 			pj := tabStopRawPos(sorted[j])
@@ -170,10 +170,4 @@ func (t *TabStop) Position() *shared.Length {
 // SetPosition sets the tab stop position. The value is converted from EMU (val) to twips internally.
 func (t *TabStop) SetPosition(val int) {
 	t.tab.SetPos(val / 635)
-}
-
-// tabStopPosition returns the raw twip position of a TabStop for internal sorting.
-func tabStopPosition(t *TabStop) int {
-	v, _ := t.tab.Pos()
-	return v
 }

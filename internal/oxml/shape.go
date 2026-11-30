@@ -9,14 +9,13 @@ import (
 
 // Package oxml provides Go proxy types for OOXML elements.
 //
-// aqn, picqn, wpqn, rqn are shorthand helpers returning Clark-qualified names
-// for the drawingML (a:), picture (pic:), wordprocessing drawing (wp:), and
-// relationship (r:) namespaces.
+// aqn, picqn, and wpqn are shorthand helpers returning Clark-qualified names
+// for the drawingML (a:), picture (pic:), and wordprocessing drawing (wp:)
+// namespaces.
 var (
 	aqn   = func(local string) string { return ns.Qn("a:" + local) }
 	picqn = func(local string) string { return ns.Qn("pic:" + local) }
 	wpqn  = func(local string) string { return ns.Qn("wp:" + local) }
-	rqn   = func(local string) string { return ns.Qn("r:" + local) }
 )
 
 // CT_Inline maps to wp:inline — an inline (non-anchored) drawing object

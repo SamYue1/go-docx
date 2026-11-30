@@ -12,10 +12,10 @@ type Length int64
 
 const (
 	EMUsPerInch Length = 914400
-	EMUsPerCm          = 360000
-	EMUsPerMm          = 36000
-	EMUsPerPt          = 12700
-	EMUsPerTwip        = 635
+	EMUsPerCm   Length = 360000
+	EMUsPerMm   Length = 36000
+	EMUsPerPt   Length = 12700
+	EMUsPerTwip Length = 635
 )
 
 // Inches creates a Length from a value in inches.

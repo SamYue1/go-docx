@@ -79,7 +79,7 @@ func (d *Document) GetOrAddImagePart(imagePath string) (string, *parts.ImagePart
 		}
 
 		// Create new relationship from document part to existing part
-		rId := d.part.Part().RelateTo(part, opc.RT_IMAGE, false)
+		rId := d.part.Part().RelateToPart(part, opc.RT_IMAGE)
 		return rId, imagePart, nil
 	}
 
@@ -91,7 +91,7 @@ func (d *Document) GetOrAddImagePart(imagePath string) (string, *parts.ImagePart
 	contentType := parts.ContentTypeForExt(ext)
 	partname := d.pkg.NextPartname(fmt.Sprintf("/word/media/image%%d.%s", ext))
 	opcPart := opc.NewPart(partname, contentType, blob, d.pkg.OpcPackage)
-	rId := d.part.Part().RelateTo(opcPart, opc.RT_IMAGE, false)
+	rId := d.part.Part().RelateToPart(opcPart, opc.RT_IMAGE)
 	imagePart := parts.NewImagePart(partname, contentType, blob, img)
 	return rId, imagePart, nil
 }
@@ -357,15 +357,15 @@ func (d *Document) AddTable(rows, cols int) *otable.Table {
 	grid := tbl.GetOrAddTblGrid()
 
 	colWidth := colWidthFromSectPr(body.SectPr(), cols)
-	for i := 0; i < cols; i++ {
+	for range cols {
 		gc := grid.AddGridCol()
 		if colWidth > 0 {
 			gc.SetW(colWidth)
 		}
 	}
-	for i := 0; i < rows; i++ {
+	for range rows {
 		tr := tbl.AddTr()
-		for j := 0; j < cols; j++ {
+		for range cols {
 			tc := tr.AddTc()
 			if colWidth > 0 {
 				tcPr := tc.GetOrAddTcPr()
@@ -642,7 +642,7 @@ func (d *Document) saveComments() error {
 		}
 		contentType := "application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml"
 		d.commentsPart = opc.NewPart(partname, contentType, blob, d.pkg.OpcPackage)
-		d.part.Part().RelateTo(d.commentsPart, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments", false)
+		d.part.Part().RelateToPart(d.commentsPart, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments")
 	} else {
 		d.commentsPart.SetBlob(blob)
 	}
@@ -760,8 +760,8 @@ func newInlineShapesFromDocument(d *Document) *InlineShapes {
 }
 
 // IterInnerContent returns paragraphs and tables in document order.
-func (d *Document) IterInnerContent() []interface{} {
-	var items []interface{}
+func (d *Document) IterInnerContent() []any {
+	var items []any
 	body := d.Body()
 	if body == nil {
 		return nil
