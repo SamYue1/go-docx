@@ -68,7 +68,7 @@ func TestDescribeHyperlink(t *testing.T) {
 		h.SetRId("rId6")
 		hl := NewHyperlink(h)
 		rels := opc.NewRelationships("word/document.xml")
-		rels.AddRelationship("external", "https://google.com/", "rId6", true)
+		rels.AddExtRelationship("external", "https://google.com/", "rId6")
 		hl.rels = rels
 
 		address := hl.Address()
@@ -80,8 +80,8 @@ func TestDescribeHyperlink(t *testing.T) {
 		h.SetRId("rId6")
 		hl := NewHyperlink(h)
 		rels := opc.NewRelationships("word/document.xml")
-		rels.AddRelationship("external", "https://example.com/page", "rId5", true)
-		rels.AddRelationship("external", "https://google.com/", "rId6", true)
+		rels.AddExtRelationship("external", "https://example.com/page", "rId5")
+		rels.AddExtRelationship("external", "https://google.com/", "rId6")
 		hl.rels = rels
 
 		address := hl.Address()

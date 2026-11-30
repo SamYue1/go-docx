@@ -44,7 +44,7 @@ type featureSuite struct {
 	numberingPart     *docx.NumberingPart
 	inlineShapes      *docx.InlineShapes
 	inlineShape       *docx.InlineShape
-	picture           interface{}
+	picture           any
 	paragraphFormat   *docx.ParagraphFormat
 	font              *docx.Font
 	renderedPageBreak *docx.RenderedPageBreak
@@ -141,7 +141,9 @@ func RegisterSteps(ctx *godog.ScenarioContext) {
 	})
 
 	ctx.Step(`^I save the document$`, func() error {
-		os.MkdirAll("_scratch", 0755)
+		if err := os.MkdirAll("_scratch", 0755); err != nil {
+			return err
+		}
 		return s.document.Save(filepath.Join("_scratch", "test_out.docx"))
 	})
 
@@ -348,7 +350,9 @@ func RegisterSteps(ctx *godog.ScenarioContext) {
 		if s.document == nil {
 			return fmt.Errorf("no document")
 		}
-		s.document.AddPicture(testFilePath("test.png"), docx.Inches(1.75), docx.Inches(2.5))
+		if err := s.document.AddPicture(testFilePath("test.png"), docx.Inches(1.75), docx.Inches(2.5)); err != nil {
+			return err
+		}
 		is := s.document.InlineShapes()
 		if is.Len() > 0 {
 			s.picture = is.Get(is.Len() - 1)
@@ -360,7 +364,9 @@ func RegisterSteps(ctx *godog.ScenarioContext) {
 		if s.document == nil {
 			return fmt.Errorf("no document")
 		}
-		s.document.AddPicture(testFilePath("test.png"), docx.Inches(1), docx.Inches(1.5))
+		if err := s.document.AddPicture(testFilePath("test.png"), docx.Inches(1), docx.Inches(1.5)); err != nil {
+			return err
+		}
 		is := s.document.InlineShapes()
 		if is.Len() > 0 {
 			s.picture = is.Get(is.Len() - 1)
@@ -372,7 +378,9 @@ func RegisterSteps(ctx *godog.ScenarioContext) {
 		if s.document == nil {
 			return fmt.Errorf("no document")
 		}
-		s.document.AddPicture(testFilePath("test.png"), docx.Inches(1.5), docx.Inches(1))
+		if err := s.document.AddPicture(testFilePath("test.png"), docx.Inches(1.5), docx.Inches(1)); err != nil {
+			return err
+		}
 		is := s.document.InlineShapes()
 		if is.Len() > 0 {
 			s.picture = is.Get(is.Len() - 1)
@@ -384,7 +392,9 @@ func RegisterSteps(ctx *godog.ScenarioContext) {
 		if s.document == nil {
 			return fmt.Errorf("no document")
 		}
-		s.document.AddPicture(testFilePath("test.png"), 0, 0)
+		if err := s.document.AddPicture(testFilePath("test.png"), 0, 0); err != nil {
+			return err
+		}
 		is := s.document.InlineShapes()
 		if is.Len() > 0 {
 			s.picture = is.Get(is.Len() - 1)
@@ -3679,7 +3689,7 @@ func RegisterSteps(ctx *godog.ScenarioContext) {
 		}
 		s.style = s.document.Styles().Style("Normal")
 		if s.style == nil {
-			return fmt.Errorf("Normal style not found")
+			return fmt.Errorf("normal style not found")
 		}
 		return nil
 	})
@@ -3693,7 +3703,7 @@ func RegisterSteps(ctx *godog.ScenarioContext) {
 		}
 		s.style = s.document.Styles().Style("Normal")
 		if s.style == nil {
-			return fmt.Errorf("Normal style not found")
+			return fmt.Errorf("normal style not found")
 		}
 		return nil
 	})
@@ -5345,7 +5355,7 @@ func RegisterSteps(ctx *godog.ScenarioContext) {
 		if s.tabStops == nil {
 			return fmt.Errorf("no tab stops")
 		}
-		for i := 0; i < 3; i++ {
+		for i := range 3 {
 			if s.tabStops.Get(i) == nil {
 				return fmt.Errorf("tab stop %d is nil", i)
 			}
@@ -5481,7 +5491,7 @@ func RegisterSteps(ctx *godog.ScenarioContext) {
 		s.document = docx.NewDocument()
 		s.comments = docx.NewComments()
 		expected, _ := strconv.Atoi(count)
-		for i := 0; i < expected; i++ {
+		for range expected {
 			s.comments.Add()
 		}
 		return nil
@@ -6480,7 +6490,7 @@ func RegisterSteps(ctx *godog.ScenarioContext) {
 		if err != nil {
 			return fmt.Errorf("failed to open image file: %w", err)
 		}
-		defer f.Close()
+		defer func() { _ = f.Close() }()
 		img, err := docxImage.FromStream(f)
 		if err != nil {
 			return fmt.Errorf("failed to decode image: %w", err)
