@@ -15,7 +15,7 @@
 
 ## 状态
 
-进行中（WIP）。按 [`docs/REFACTORING_zh.md`](docs/REFACTORING_zh.md) §9 分阶段推进：骨架与基础 → 声明式 XML 框架 → OPC 包 → CT 元素类 → 对象层 → 子域补全 → 验收测试对齐 → 文档与 CI。当前尚未发布稳定版。
+可用，仍在持续开发。上游 67 个 Gherkin 文件原样复用，验收套件全绿——650 个场景 / 1856 个步骤，含 BDD 的语句覆盖率约 71%。公开 API 稳定：93 个导出符号，自 v1.0.0 起未变。各版本改动见 [`CHANGELOG.md`](CHANGELOG.md)，剩余阶段见 [`docs/REFACTORING_zh.md`](docs/REFACTORING_zh.md) §9。
 
 ## 特性（目标等价覆盖 python-docx）
 

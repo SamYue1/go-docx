@@ -15,7 +15,7 @@
 
 ## Status
 
-Work in progress (WIP). Progressing in phases per [`docs/REFACTORING.md`](docs/REFACTORING.md) §9: skeleton & foundations → declarative XML framework → OPC layer → CT element classes → object layer → sub-domain completion → acceptance test alignment → documentation & CI. No stable release yet.
+Usable, and under active development. All 67 upstream Gherkin files are reused verbatim and the full acceptance suite passes — 650 scenarios / 1856 steps, ~71% statement coverage including the BDD run. Public API is stable: 93 exported symbols, unchanged since v1.0.0. See [`CHANGELOG.md`](CHANGELOG.md) for what landed in each release, and [`docs/REFACTORING.md`](docs/REFACTORING.md) §9 for the remaining phases.
 
 ## Features (target: feature parity with python-docx)
 
